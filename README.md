@@ -31,7 +31,7 @@ If you want to use this template for yourself, follow these steps:
 Clone the repo:
 
 Bash
-git clone https://github.com/princetrump7/your-repo-name.git
+git clone https://github.com/princetrump7/portfolio-site.git
 Change the Username: Open index.html and look for the JavaScript constant near the bottom:
 
 JavaScript
