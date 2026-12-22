@@ -32,7 +32,7 @@ Clone the repo:
 
 Bash
 git clone https://github.com/princetrump7/portfolio-site.git
-Change the Username: Open index.html and look for the JavaScript constant near the bottom:
+Change the Username: Open projects.js and edit the JavaScript constant:
 
 JavaScript
 const GITHUB_USERNAME = "princetrump7"; // Replace with your username
