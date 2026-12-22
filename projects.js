@@ -5,7 +5,8 @@ const search = document.getElementById("project-search");
 const sort = document.getElementById("project-sort");
 const status = document.getElementById("project-status");
 const retry = document.getElementById("project-retry");
-const cacheKey = "public_projects_v2_princetrump7";
+const GITHUB_USERNAME = "princetrump7";
+const cacheKey = `public_projects_v2_${GITHUB_USERNAME}`;
 const ttl = 10 * 60 * 1000;
 let repositories = [];
 let expanded = false;
@@ -72,7 +73,7 @@ async function loadProjects() {
     try {
         const all = [];
         for (let page = 1; ; page++) {
-            const response = await fetch(`https://api.github.com/users/princetrump7/repos?sort=updated&per_page=100&page=${page}`, {
+            const response = await fetch(`https://api.github.com/users/${encodeURIComponent(GITHUB_USERNAME)}/repos?sort=updated&per_page=100&page=${page}`, {
                 headers: { Accept: "application/vnd.github+json" }
             });
             if (!response.ok) throw new Error(response.status === 403 ? "GitHub rate limit reached." : "GitHub is unavailable.");
