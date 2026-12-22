@@ -361,7 +361,7 @@
         <a href="#" class="resume-btn" id="resume-btn"><i class="fas fa-download" aria-hidden="true"></i> Download Resume</a>
     </header>
 
-    <main>
+    <main id="main-content">
     <section id="about">
         <h2>About Me</h2>
         <div class="card" style="text-align: left; align-items: flex-start;">
@@ -407,6 +407,12 @@
 
     <section id="projects">
         <h2>Projects</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+            <label>Search projects <input id="project-search" type="search" placeholder="Name, language or keyword"></label>
+            <label>Sort <select id="project-sort"><option value="updated">Recently updated</option><option value="stars">Most stars</option><option value="name">Name</option></select></label>
+        </div>
+        <p id="project-status" role="status"></p>
+        <button id="project-retry" hidden>Retry loading projects</button>
         <div class="grid-container" id="projects-container" aria-live="polite">
             <p style="text-align: center; color: #aaa;">Fetching GitHub Repos...</p>
         </div>
@@ -450,6 +456,7 @@
             link.addEventListener("click", () => {
                 hamburger.classList.remove("active");
                 navLinks.classList.remove("open");
+                hamburger.setAttribute("aria-expanded", "false");
             });
         });
 
@@ -503,99 +510,6 @@
             xhr.send();
         });
 
-        /* --- 4. GITHUB FETCH WITH CACHE & ANIMATION --- */
-        const GITHUB_USERNAME = "princetrump7";
-        const PROJECTS_CONTAINER = document.getElementById("projects-container");
-        const SHOW_MORE_BTN = document.getElementById("show-more-btn");
-        const INITIAL_SHOW = 3;
-        const CACHE_KEY = `github_repos_${GITHUB_USERNAME}`;
-        const CACHE_TTL = 10 * 60 * 1000; // 10 minutes
-
-        async function fetchGitHubProjects() {
-            try {
-                // Check localStorage cache first
-                const cached = localStorage.getItem(CACHE_KEY);
-                if (cached) {
-                    const { data, timestamp } = JSON.parse(cached);
-                    if (Date.now() - timestamp < CACHE_TTL) {
-                        renderProjects(data);
-                        return;
-                    }
-                }
-
-                PROJECTS_CONTAINER.innerHTML = `<p style="text-align: center; color: #aaa;"><i class="fas fa-spinner fa-pulse"></i> Fetching GitHub Repos...</p>`;
-
-                // Try with a GitHub token if available (set in localStorage)
-                const token = localStorage.getItem("GITHUB_TOKEN");
-                const headers = { "Accept": "application/vnd.github.v3+json" };
-                if (token) headers["Authorization"] = `token ${token}`;
-
-                const response = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=12&_=${Date.now()}`, { headers });
-
-                if (response.status === 403) {
-                    throw new Error("GitHub API rate limit reached. Try again later.");
-                }
-                if (!response.ok) {
-                    throw new Error(`GitHub API error (${response.status})`);
-                }
-
-                const repos = await response.json();
-                if (!Array.isArray(repos) || repos.length === 0) {
-                    PROJECTS_CONTAINER.innerHTML = `<p style="text-align: center; color: #aaa;">No public repos found.</p>`;
-                    return;
-                }
-
-                // Cache in localStorage
-                try {
-                    localStorage.setItem(CACHE_KEY, JSON.stringify({ data: repos, timestamp: Date.now() }));
-                } catch (_) { /* storage full — ignore */ }
-
-                renderProjects(repos);
-
-            } catch (error) {
-                PROJECTS_CONTAINER.innerHTML = `<p style="color: #ff6b6b;"><i class="fas fa-exclamation-triangle"></i> ${error.message}</p>`;
-                SHOW_MORE_BTN.style.display = "none";
-            }
-        }
-
-        function renderProjects(repos) {
-            PROJECTS_CONTAINER.innerHTML = "";
-
-            repos.forEach((repo, i) => {
-                const card = document.createElement("div");
-                card.className = "card";
-                if (i >= INITIAL_SHOW) {
-                    card.classList.add("hidden-project");
-                }
-
-                card.innerHTML = `
-                    <i class="fas fa-code" aria-hidden="true" style="font-size:1.5rem; color:#555; margin-bottom:10px;"></i>
-                    <h3>${repo.name}</h3>
-                    <p>${repo.description || "No description provided."}</p>
-                    ${repo.language ? `<span style="font-size:0.8rem; color:var(--secondary-color); margin:10px 0;">${repo.language}</span>` : ""}
-                    <a href="${repo.html_url}" target="_blank" rel="noopener">View Code <i class="fas fa-external-link-alt" aria-hidden="true"></i></a>
-                `;
-                PROJECTS_CONTAINER.appendChild(card);
-            });
-
-            if (repos.length > INITIAL_SHOW) {
-                SHOW_MORE_BTN.style.display = "block";
-                SHOW_MORE_BTN.onclick = () => {
-                    const hidden = document.querySelectorAll(".hidden-project");
-                    hidden.forEach((project, i) => {
-                        setTimeout(() => {
-                            project.classList.add("reveal-project");
-                        }, i * 120);
-                    });
-                    SHOW_MORE_BTN.style.display = "none";
-                };
-            } else {
-                SHOW_MORE_BTN.style.display = "none";
-            }
-        }
-
-        fetchGitHubProjects();
-
         /* --- 5. ADD FADE-IN CLASS TO SECTION CARDS FIRST --- */
         document.querySelectorAll(".card, .contact-container").forEach(el => {
             if (!el.classList.contains("fade-in")) el.classList.add("fade-in");
@@ -614,5 +528,6 @@
         document.querySelectorAll(".fade-in").forEach(el => observer.observe(el));
     </script>
 
+<script defer src="projects.js"></script>
 </body>
 </html>
